@@ -5,8 +5,10 @@ import Dashboard from './components/Dashboard';
 import LiveTracking from './pages/LiveTracking';
 import SessionReview from './pages/SessionReview';
 import Students from './pages/Students';
+import Instructors from './pages/Instructors';
 import Videos from './pages/Videos';
 import Vehicles from './pages/Vehicles';
+import Communications from './pages/Communications';
 import { checkBackendStatus } from './services/api';
 
 function App() {
@@ -29,10 +31,12 @@ function App() {
         <Route path="/" element={<Layout />}>
           <Route index element={<Dashboard />} />
           <Route path="live" element={<LiveTracking />} />
-          <Route path="review" element={<SessionReview />} />
           <Route path="students" element={<Students />} />
+          <Route path="instructors" element={<Instructors />} />
           <Route path="videos" element={<Videos />} />
           <Route path="vehicles" element={<Vehicles />} />
+          <Route path="communications" element={<Communications />} />
+          <Route path="review" element={<SessionReview />} />
         </Route>
       </Routes>
     </BrowserRouter>

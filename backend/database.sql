@@ -8,7 +8,8 @@ CREATE TABLE araclar (
     plaka VARCHAR(20) NOT NULL UNIQUE,
     cihaz_id VARCHAR(100) UNIQUE,
     son_aktif_zaman TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    sinyal_durumu VARCHAR(50) -- 'online', 'offline', 'zayif' vb.
+    sinyal_durumu VARCHAR(50), -- 'online', 'offline', 'zayif' vb.
+    status VARCHAR(50) DEFAULT 'aktif' -- 'aktif', 'pasif', 'serviste'
 );
 
 CREATE TABLE parkurlar (
@@ -38,4 +39,30 @@ CREATE TABLE hatalar (
     hiz_degeri DECIMAL(5,2), -- Hata anındaki hız
     koordinat JSONB, -- Hata anındaki konum
     video_saniye INT -- Videonun hangi saniyesinde gerçekleştiği
+);
+
+-- YENİ TABLOLAR (GPS MVP & KVKK UYUMLU)
+
+CREATE TABLE gps_positions (
+    id SERIAL PRIMARY KEY,
+    arac_id INT REFERENCES araclar(id) ON DELETE CASCADE,
+    seans_id INT REFERENCES seanslar(id) ON DELETE SET NULL, -- Eğer null ise ders yok demektir
+    lat DECIMAL(10, 8) NOT NULL,
+    lng DECIMAL(11, 8) NOT NULL,
+    hiz_kmh DECIMAL(5,2) DEFAULT 0,
+    yon DECIMAL(5,2) DEFAULT 0, -- Heading (derece)
+    kontak BOOLEAN DEFAULT false, -- Ignition
+    kayit_zamani TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- KVKK Notu: 6 aydan eski konum verilerini silmek için bir pg_cron veya event schedule eklenebilir.
+-- Örneğin: DELETE FROM gps_positions WHERE kayit_zamani < NOW() - INTERVAL '6 months';
+
+CREATE TABLE surus_olaylari (
+    id SERIAL PRIMARY KEY,
+    arac_id INT REFERENCES araclar(id) ON DELETE CASCADE,
+    seans_id INT REFERENCES seanslar(id) ON DELETE SET NULL,
+    olay_turu VARCHAR(100) NOT NULL, -- 'speed_limit_exceeded', 'hard_brake', 'lesson_started' vs.
+    deger VARCHAR(255), -- Aşılına hız vs.
+    kayit_zamani TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
